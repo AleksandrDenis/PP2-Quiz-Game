@@ -20,6 +20,14 @@
     const ratio=time?Math.min(1,Math.max(0,remaining/(time*1000))):0;
     return 100+Math.min(100,Math.max(0,streak-1)*20)+Math.floor(ratio*50);
   }
-  const engine={shuffle,seeded,makeDeck,earnedPoints};
+  // Accelerate the existing tick sample as the countdown approaches zero.
+  function countdownTickInterval(remainingMs){
+    if(remainingMs<=0)return Infinity;
+    if(remainingMs>10000)return 1000;
+    if(remainingMs>5000)return 750;
+    if(remainingMs>3000)return 500;
+    return 250;
+  }
+  const engine={shuffle,seeded,makeDeck,earnedPoints,countdownTickInterval};
   if(typeof module!=="undefined"&&module.exports)module.exports=engine;else window.QUIZ_ENGINE=engine;
 })();

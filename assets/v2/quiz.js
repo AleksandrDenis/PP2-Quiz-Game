@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const {meta,questions}=window.QUIZ_BANK;
-  const {makeDeck,earnedPoints}=window.QUIZ_ENGINE;
+  const {makeDeck,earnedPoints,countdownTickInterval}=window.QUIZ_ENGINE;
   const sound=window.QUIZ_SOUND;
   const $=id=>document.getElementById(id);
   const allCategories=Object.keys(meta);
@@ -34,7 +34,7 @@
     for(const [key,value] of Object.entries(stored.bests))if(Number.isFinite(value)&&value>=0)bestScores[key]=value;
   }
   for(const r of history)bestScores[r.key]=Math.max(bestScores[r.key]??-1,r.points);
-  let screen="home",run=null,timerId=null,deadline=0,remaining=0,showAll=false,lastTickSecond=null;
+  let screen="home",run=null,timerId=null,deadline=0,remaining=0,showAll=false,lastTickAt=0;
   let soundOn=read(SOUND,true)!==false;
   function updateSound(){sound.setEnabled(soundOn);$("sound-toggle").setAttribute("aria-pressed",String(soundOn));$("sound-toggle").setAttribute("aria-label",soundOn?"Sound on, click to mute":"Sound off, click to enable");$("sound-toggle").textContent=soundOn?"🔊 Sound on":"🔇 Sound off";}
   updateSound();
@@ -131,7 +131,7 @@
       b.addEventListener("click",()=>submit(i));$("answers").append(b);
     });
     $("question").focus({preventScroll:true});window.scrollTo(0,0);
-    remaining=run.opts.time*1000;lastTickSecond=Math.ceil(remaining/1000);$("time-track").hidden=!run.opts.time;
+    remaining=run.opts.time*1000;$("time-track").hidden=!run.opts.time;
     if(!run.opts.time){$("time-left").textContent="Untimed";$("timer").classList.remove("urgent");return;}
     if(document.hidden){run.phase="paused";displayPause();return;}startTimer();
   }
@@ -142,13 +142,15 @@
   }
   function loop(){
     if(!run||run.phase!=="question")return;
-    remaining=Math.max(0,deadline-performance.now());paintTime(remaining);
+    const now=performance.now();
+    remaining=Math.max(0,deadline-now);paintTime(remaining);
     if(remaining<=0){stopTimer();submit(null);return;}
-    const shown=Math.ceil(remaining/1000);
-    if(shown!==lastTickSecond){lastTickSecond=shown;sound.play("tick");}
+    if(now-lastTickAt>=countdownTickInterval(remaining)){
+      lastTickAt=now;sound.play("tick");
+    }
   }
   function startTimer(){
-    stopTimer();deadline=performance.now()+remaining;paintTime(remaining);timerId=setInterval(loop,100);
+    stopTimer();lastTickAt=performance.now();deadline=lastTickAt+remaining;paintTime(remaining);timerId=setInterval(loop,50);
   }
   function submit(index){
     if(!run||run.phase!=="question")return;

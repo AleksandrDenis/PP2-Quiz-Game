@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 const test=require("node:test");
 const {questions,meta}=require("../assets/v2/questions.js");
-const {makeDeck,shuffle,seeded,earnedPoints}=require("../assets/v2/engine.js");
+const {makeDeck,shuffle,seeded,earnedPoints,countdownTickInterval}=require("../assets/v2/engine.js");
 const cats=Object.keys(meta);
 test("105 unique items, exactly 15 per category, correct answer appears once",()=>{
   assert.equal(questions.length,105);assert.equal(new Set(questions.map(x=>x.id)).size,105);assert.equal(new Set(questions.map(x=>x.text)).size,105);
@@ -37,4 +37,30 @@ test("score bonuses bounded and untimed points correct",()=>{
   assert.equal(earnedPoints(1,0,0),100);assert.equal(earnedPoints(2,0,0),120);assert.equal(earnedPoints(8,0,0),200);
   assert.equal(earnedPoints(1,15,15000),150);assert.equal(earnedPoints(2,25,12500),145);
   assert.equal(earnedPoints(10,15,900000),250);assert.equal(earnedPoints(1,15,-1),100);
+});
+
+test("countdown tick intervals accelerate at ten, five and three seconds",()=>{
+  assert.equal(countdownTickInterval(25000),1000);
+  assert.equal(countdownTickInterval(10001),1000);
+  assert.equal(countdownTickInterval(10000),750);
+  assert.equal(countdownTickInterval(5001),750);
+  assert.equal(countdownTickInterval(5000),500);
+  assert.equal(countdownTickInterval(3001),500);
+  assert.equal(countdownTickInterval(3000),250);
+  assert.equal(countdownTickInterval(1),250);
+  assert.equal(countdownTickInterval(0),Infinity);
+});
+test("15-second countdown yields accelerating intervals without a tick at expiry",()=>{
+  const ticks=[];let last=0;
+  for(let elapsed=50;elapsed<=15000;elapsed+=50){
+    const remaining=15000-elapsed;
+    if(remaining>0&&elapsed-last>=countdownTickInterval(remaining)){
+      ticks.push(elapsed);last=elapsed;
+    }
+  }
+  const gaps=ticks.slice(1).map((t,i)=>t-ticks[i]);
+  assert(ticks.length>25);
+  assert(ticks.every(t=>t<15000));
+  assert(gaps.slice(0,3).every(g=>g===1000));
+  assert(gaps.slice(-5).every(g=>g===250));
 });
