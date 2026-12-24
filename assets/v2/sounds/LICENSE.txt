@@ -1,0 +1,10 @@
+Audio credits — Kenney, Interface Sounds
+https://opengameart.org/content/interface-sounds
+License: Creative Commons CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Reused existing samples from the user's Christmas quiz:
+correct.mp3 — confirmation_001.ogg
+wrong.mp3 — error_001.ogg
+tick.mp3 — click_001.ogg
+MP3 conversions of the original samples (no synthesized music).

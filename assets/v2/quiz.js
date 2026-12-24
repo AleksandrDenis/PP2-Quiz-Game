@@ -2,6 +2,7 @@
 (() => {
   const {meta,questions}=window.QUIZ_BANK;
   const {makeDeck,earnedPoints}=window.QUIZ_ENGINE;
+  const sound=window.QUIZ_SOUND;
   const $=id=>document.getElementById(id);
   const allCategories=Object.keys(meta);
   const modes={
@@ -10,7 +11,7 @@
     marathon:{name:"Marathon",count:35},
     daily:{name:"Daily challenge",count:10}
   };
-  const PREF="quiz-time-v2-preferences", HISTORY="quiz-time-v2-history";
+  const PREF="quiz-time-v2-preferences", HISTORY="quiz-time-v2-history", SOUND="quiz-time-v2-sound";
   const screens=["home","game","results","scores","help"];
   const dateKey=()=>new Date().toISOString().slice(0,10);
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
@@ -33,7 +34,11 @@
     for(const [key,value] of Object.entries(stored.bests))if(Number.isFinite(value)&&value>=0)bestScores[key]=value;
   }
   for(const r of history)bestScores[r.key]=Math.max(bestScores[r.key]??-1,r.points);
-  let screen="home",run=null,timerId=null,deadline=0,remaining=0,showAll=false;
+  let screen="home",run=null,timerId=null,deadline=0,remaining=0,showAll=false,lastTickSecond=null;
+  let soundOn=read(SOUND,true)!==false;
+  function updateSound(){sound.setEnabled(soundOn);$("sound-toggle").setAttribute("aria-pressed",String(soundOn));$("sound-toggle").setAttribute("aria-label",soundOn?"Sound on, click to mute":"Sound off, click to enable");$("sound-toggle").textContent=soundOn?"🔊 Sound on":"🔇 Sound off";}
+  updateSound();
+  $("sound-toggle").addEventListener("click",()=>{soundOn=!soundOn;updateSound();write(SOUND,soundOn);if(soundOn)sound.unlock();});
   function show(target,focus=true){
     screens.forEach(id=>$(id).hidden=id!==target);screen=target;
     const nav=target==="scores"?"nav-stats":target==="help"?"nav-help":"nav-play";
@@ -84,7 +89,7 @@
   function leave(target){
     if(screen==="game"){
       if(!confirm("Leave this round? Unfinished progress will not be added to your scores."))return;
-      stopTimer();run=null;
+      stopTimer();sound.stop();run=null;
     }
     if(target==="home")renderSetup();
     if(target==="scores")renderHistory();
@@ -99,7 +104,7 @@
   $("view-scores").addEventListener("click",()=>leave("scores"));
   document.querySelectorAll(".back-home").forEach(b=>b.addEventListener("click",()=>leave("home")));
   function start(opts){
-    if(!opts.count)return;stopTimer();const deck=makeDeck(questions,opts);if(!deck.length)return;
+    if(!opts.count)return;stopTimer();sound.stop();sound.unlock();const deck=makeDeck(questions,opts);if(!deck.length)return;
     run={opts,deck,index:0,correct:0,points:0,streak:0,longest:0,answers:[],phase:"question"};
     $("mode-label").textContent=modes[opts.mode].name+(opts.day?" · "+opts.day:"");
     show("game",false);renderQuestion();
@@ -116,7 +121,7 @@
     $("round-fill").style.width=(run.answers.length/run.deck.length*100)+"%";
   }
   function renderQuestion(){
-    stopTimer();run.phase="question";const q=run.deck[run.index],info=meta[q.category];scoreUI();
+    stopTimer();sound.stop();run.phase="question";const q=run.deck[run.index],info=meta[q.category];scoreUI();
     $("question-card").hidden=false;$("paused-panel").hidden=true;$("pause").disabled=false;$("pause").textContent="Ⅱ Pause";
     $("feedback").hidden=true;$("feedback").classList.remove("bad");$("next").hidden=true;
     $("question-category").style.setProperty("--topic",info.color);$("question-category").textContent=info.icon+" "+q.category;
@@ -126,7 +131,7 @@
       b.addEventListener("click",()=>submit(i));$("answers").append(b);
     });
     $("question").focus({preventScroll:true});window.scrollTo(0,0);
-    remaining=run.opts.time*1000;$("time-track").hidden=!run.opts.time;
+    remaining=run.opts.time*1000;lastTickSecond=Math.ceil(remaining/1000);$("time-track").hidden=!run.opts.time;
     if(!run.opts.time){$("time-left").textContent="Untimed";$("timer").classList.remove("urgent");return;}
     if(document.hidden){run.phase="paused";displayPause();return;}startTimer();
   }
@@ -138,7 +143,9 @@
   function loop(){
     if(!run||run.phase!=="question")return;
     remaining=Math.max(0,deadline-performance.now());paintTime(remaining);
-    if(remaining<=0){stopTimer();submit(null);}
+    if(remaining<=0){stopTimer();submit(null);return;}
+    const shown=Math.ceil(remaining/1000);
+    if(shown!==lastTickSecond){lastTickSecond=shown;sound.play("tick");}
   }
   function startTimer(){
     stopTimer();deadline=performance.now()+remaining;paintTime(remaining);timerId=setInterval(loop,100);
@@ -147,9 +154,11 @@
     if(!run||run.phase!=="question")return;
     const q=run.deck[run.index];
     if(run.opts.time){remaining=Math.max(0,deadline-performance.now());paintTime(remaining);if(remaining===0)index=null;}
-    run.phase="feedback";stopTimer();
+    run.phase="feedback";stopTimer();sound.stop();
     const picked=index===null?null:q.choices[index];
     const right=picked===q.answer;
+    if(index!==null)sound.unlock();
+    sound.play(right?"correct":"wrong");
     let earned=0;
     if(right){run.correct++;run.streak++;run.longest=Math.max(run.longest,run.streak);earned=earnedPoints(run.streak,run.opts.time,remaining);run.points+=earned;}
     else run.streak=0;
@@ -176,11 +185,11 @@
   function pause(){
     if(!run||run.phase!=="question")return;
     if(run.opts.time){remaining=Math.max(0,deadline-performance.now());if(remaining<=0){submit(null);return;}}
-    stopTimer();run.phase="paused";displayPause();
+    stopTimer();sound.stop();run.phase="paused";displayPause();
   }
   function resume(){
     if(!run||run.phase!=="paused"||document.hidden)return;
-    run.phase="question";$("paused-panel").hidden=true;$("question-card").hidden=false;$("pause").textContent="Ⅱ Pause";
+    sound.unlock();run.phase="question";$("paused-panel").hidden=true;$("question-card").hidden=false;$("pause").textContent="Ⅱ Pause";
     $("question").focus({preventScroll:true});if(run.opts.time)startTimer();
   }
   $("pause").addEventListener("click",()=>run?.phase==="paused"?resume():pause());
@@ -193,7 +202,7 @@
     if(run.phase==="feedback"&&ev.key==="Enter"&&document.activeElement!==$("next")){ev.preventDefault();advance();}
   });
   function finish(){
-    stopTimer();run.phase="finished";
+    stopTimer();sound.stop();run.phase="finished";
     const opts=run.opts,prev=best(opts.key),record={date:new Date().toISOString(),name:opts.name,mode:opts.mode,key:opts.key,count:run.deck.length,correct:run.correct,points:run.points,streak:run.longest,seconds:opts.time,categories:opts.cats};
     const updated=[record,...history].slice(0,100);
     bestScores[opts.key]=Math.max(prev,run.points);

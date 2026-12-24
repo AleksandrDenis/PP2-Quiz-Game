@@ -1,4 +1,4 @@
-# Quiz Time — The Knowledge Challenge (v2.0)
+# Quiz Time — The Knowledge Challenge (v2.1)
 
 **Created by Denis Kudriavcev.** A refreshed edition of the original PP2 Quiz Game, built with plain HTML, CSS and JavaScript.
 
@@ -12,6 +12,7 @@
 - Choose categories and 15-second, 25-second or untimed play; the daily challenge uses all topics and 15 seconds. The deck is balanced across chosen categories and never repeats a question within a round.
 - Correct answers earn 100 points, plus up to 50 speed points and up to 100 streak points. Wrong answers and timeouts show the correct choice and an explanation.
 - End-of-round accuracy, points, best streak, topic breakdown and review of missed or all answers. Personal bests and the latest 100 rounds are saved on this browser only. There is no shared online leaderboard.
+- Sound effects for correct, wrong and expired answers, plus a quiet countdown tick. The Sound on/off button remembers the choice locally. Existing CC0 interface sounds by [Kenney](https://opengameart.org/content/interface-sounds).
 - Keyboard controls (1–3, Enter), pause/resume, automatic pause when switching tabs, visible feedback and reduced-motion support.
 - Installable web app metadata and a service worker to cache the game after the first successful online visit on supported browsers. No account, external analytics or API required.
 
@@ -26,10 +27,10 @@ python -m http.server 8000
 Open `http://localhost:8000/`. Run the dependency-free regression tests with Node.js:
 
 ```sh
-node --test tests/quiz.test.js
+node --test tests/*.test.js
 ```
 
-Six automated tests cover question integrity, balanced non-repeating decks, category limits, deterministic daily challenges, unbiased shuffling and scoring. Browser checks exercised a complete ten-question game, correct and incorrect answers, pause, countdown expiry, review, history persistence and deletion, and mobile quick-start in a 390px viewport. Actual Android/iOS device installation and offline launch have not been independently verified.
+Ten automated tests cover sound playback logic, mute, cancellation and question integrity, balanced non-repeating decks, category limits, deterministic daily challenges, unbiased shuffling and scoring. Browser checks exercised a complete ten-question game, correct and incorrect answers, pause, countdown expiry, review, history persistence and deletion, and mobile quick-start in a 390px viewport. Actual Android/iOS device installation and offline launch have not been independently verified.
 
 ## Original Code Institute project
 
