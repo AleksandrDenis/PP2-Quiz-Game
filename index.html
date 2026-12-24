@@ -1,49 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!--Meta tags for serch engines-->
-
-    <meta name="description" content="Play online quiz game and challenge yourself with various topics and questions.">
-    <meta name="keywords" content="quiz, game, online, play, challenge, questions, topics">
-    <meta name="author" content="Denis Kudriavcev">
-
-    <!--Title-->
-
-    <title>Quiz Game</title>
-
-    <!--Favicon-->
-
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
-    <link rel="manifest" href="assets/favicon/site.webmanifest">
-
-    <!--Stylesheets-->
-
-    <link rel="stylesheet" href="assets/css/style.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10172b">
+  <meta name="description" content="Quiz Time: a colourful, replayable general knowledge challenge with seven topics, daily challenges and personal bests.">
+  <meta name="author" content="Denis Kudriavcev">
+  <title>Quiz Time · The Knowledge Challenge</title>
+  <link rel="icon" type="image/png" href="assets/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="quiz.webmanifest">
+  <link rel="stylesheet" href="assets/v2/quiz.css">
+  <script defer src="assets/v2/questions.js"></script>
+  <script defer src="assets/v2/engine.js"></script>
+  <script defer src="assets/v2/quiz.js"></script>
 </head>
-
-<body>
-
-    <!--Main content-->
-
-    <main>
-
-        <!--Game Menu-->
-
-        <div class="container">
-            <div id="menu">
-                <h1 class="typewriter heading">IT’S QUIZ TIME</h1>
-                <a href="game.html" class="btn">Let's play</a>
-                <a href="rules.html" class="btn">Rules</a>
-            </div>
+<body data-screen="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="brand" id="home-link" aria-label="Quiz Time home"><span class="brand-mark">Q<span>!</span></span><span>QUIZ<span class="brand-light">TIME</span><small>THE KNOWLEDGE CHALLENGE</small></span></button>
+    <nav aria-label="Main navigation"><button id="nav-play" aria-current="page">Play</button><button id="nav-stats">My scores</button><button id="nav-help">How to play</button></nav>
+    <span class="edition">V2.0</span>
+  </header>
+  <main id="main" class="shell">
+    <section id="home" class="screen" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy"><span class="eyebrow"><span class="live-dot"></span> YOUR NEXT CHALLENGE AWAITS</span><h1 id="home-title" tabindex="-1">It’s quiz time<span class="accent">.</span></h1><p>Think fast. Trust your knowledge. Explore seven worlds of trivia and beat your own best.</p><div class="hero-stats"><span><strong>105</strong> questions</span><span><strong>7</strong> categories</span><span><strong>4</strong> ways to play</span></div></div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="float-card art-card">🎨</div><div class="float-card geo-card">🌍</div><div class="float-card science-card">⚗</div><div class="float-card trophy-card">🏆</div><div class="quiz-cube"><div>Q<span>?</span></div><small>KNOW MORE.</small></div><i class="spark s1">✦</i><i class="spark s2">✧</i><i class="spark s3">✦</i></div>
+      </div>
+      <div class="setup">
+        <div class="setup-main">
+          <div class="section-title"><div><span class="kicker">01 / GAME MODE</span><h2>Choose your challenge</h2></div></div>
+          <div id="modes" class="modes" role="group" aria-label="Game mode">
+            <button type="button" class="mode-card" data-mode="quick" aria-pressed="false"><span class="mode-icon">⚡</span><strong>Quick play</strong><small>10 questions</small><span class="select-dot"></span></button>
+            <button type="button" class="mode-card" data-mode="classic" aria-pressed="true"><span class="mode-icon">🎯</span><strong>Classic</strong><small>21 questions</small><span class="select-dot"></span></button>
+            <button type="button" class="mode-card" data-mode="marathon" aria-pressed="false"><span class="mode-icon">🔥</span><strong>Marathon</strong><small>35 questions</small><span class="select-dot"></span></button>
+            <button type="button" class="mode-card daily" data-mode="daily" aria-pressed="false"><span class="mode-icon">☀️</span><strong>Daily challenge</strong><small>10 · new every day</small><span class="select-dot"></span></button>
+          </div>
+          <div class="section-title topics-title"><div><span class="kicker">02 / TOPICS</span><h2>Pick your categories</h2></div><button id="toggle-all" class="text-btn">Clear all</button></div>
+          <p id="topic-hint" class="muted small">All seven selected. Mix them up or focus on a favourite.</p>
+          <div id="categories" class="category-grid" role="group" aria-label="Categories"></div>
         </div>
-    </main>
+        <aside class="settings panel">
+          <div class="section-title"><div><span class="kicker">03 / YOUR GAME</span><h2>Ready to play?</h2></div></div>
+          <label for="player-name">Player name <span class="muted">(optional)</span></label>
+          <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Quiz champion">
+          <fieldset id="timing"><legend>Time per question</legend><div class="segmented" id="timer-options"><button data-seconds="15" aria-pressed="true">15s</button><button data-seconds="25" aria-pressed="false">25s</button><button data-seconds="0" aria-pressed="false">Untimed</button></div><p id="timer-hint" class="muted small">Classic speed. Think quickly!</p></fieldset>
+          <div id="setup-summary" class="summary" role="status"></div>
+          <button id="start" class="primary large">Start quiz <span aria-hidden="true">→</span></button>
+          <p class="privacy"><span>◈</span> No account needed. Scores stay on this device.</p>
+          <div class="mini-best"><span class="mini-icon">🏅</span><div><span class="muted small">Matching personal best</span><strong id="best-preview">—</strong></div></div>
+        </aside>
+      </div>
+      <p class="footnote">Created by Denis Kudriavcev · <a href="classic.html">Original edition</a> · Refreshed for the next round.</p>
+    </section>
+    <section id="game" class="screen" hidden aria-labelledby="question">
+      <div class="game-top"><button id="quit" class="secondary compact">‹ Exit</button><span id="mode-label" class="kicker"></span><button id="pause" class="secondary compact">Ⅱ Pause</button></div>
+      <div class="game-metrics">
+        <div class="metric"><span>Question</span><strong id="progress-label">1 / 21</strong></div>
+        <div class="metric"><span>Points</span><strong id="points">0</strong></div>
+        <div class="metric streak"><span>Streak</span><strong id="streak">0 🔥</strong></div>
+        <div class="metric"><span>Correct</span><strong id="correct-count">0</strong></div>
+      </div>
+      <div class="track" role="progressbar" id="round-progress" aria-label="Quiz progress" aria-valuemin="0"><div id="round-fill"></div></div>
+      <div id="question-card" class="question-panel panel">
+        <div class="question-head"><div class="category-pill" id="question-category"></div><div class="timer" id="timer"><span aria-hidden="true">◷</span><strong id="time-left"></strong></div></div>
+        <div class="track time-track" id="time-track" aria-hidden="true"><div id="time-fill"></div></div>
+        <div class="question-layout"><div><span class="kicker question-label">MAKE YOUR CHOICE</span><h1 id="question" tabindex="-1">Question</h1></div><div id="question-visual" aria-hidden="true"></div></div>
+        <div id="answers" class="answers" role="group" aria-label="Answer choices"></div>
+        <div id="feedback" aria-live="polite" class="feedback" hidden><div id="feedback-title"></div><p id="explanation"></p></div>
+        <div class="game-actions"><span class="muted small">Keyboard: 1–3 to answer · Enter to continue</span><button id="next" class="primary" hidden>Next question →</button></div>
+      </div>
+      <div id="paused-panel" class="panel pause-panel" hidden><span class="big-emoji">⏸</span><h1 tabindex="-1" id="paused-title">Take a breather.</h1><p class="muted">Your timer is paused. Ready when you are.</p><button id="resume" class="primary large">Resume quiz →</button></div>
+    </section>
+    <section id="results" class="screen" hidden aria-labelledby="result-title">
+      <div class="result-hero panel"><span class="eyebrow" id="result-badge">QUIZ COMPLETE</span><h1 id="result-title" tabindex="-1">Great work!</h1><p id="result-message" class="muted"></p><div class="result-ring" id="result-ring"><div><strong id="accuracy"></strong><small>ACCURACY</small></div></div><div class="result-metrics"><div><span>Points</span><strong id="final-points"></strong></div><div><span>Correct</span><strong id="final-correct"></strong></div><div><span>Best streak</span><strong id="final-streak"></strong></div></div><p id="record-message" role="status"></p><div class="result-actions"><button id="replay" class="primary large">Play again ↻</button><button id="new-game" class="secondary large">New challenge</button><button id="view-scores" class="secondary large">My scores</button></div></div>
+      <div class="result-detail"><section class="panel breakdown"><h2>Topic breakdown</h2><div id="category-results"></div></section><section class="panel review"><div class="section-title"><h2>Learn from this round</h2><button id="review-all" class="text-btn" aria-pressed="false">Show all</button></div><p class="muted small" id="review-caption"></p><div id="review-list"></div></section></div>
+    </section>
+    <section id="scores" class="screen" hidden aria-labelledby="scores-title"><div class="page-heading"><span class="kicker">YOUR JOURNEY</span><h1 id="scores-title" tabindex="-1">Personal scores<span class="accent">.</span></h1><p class="muted">Your last 100 completed games and personal bests, stored on this browser. Challenge yourself, not strangers.</p></div><div id="lifetime" class="game-metrics"></div><div class="panel score-list"><div class="section-title"><h2>Recent rounds</h2><button id="clear-scores" class="text-btn danger">Clear history</button></div><div id="history"></div></div><button class="primary large back-home">New challenge →</button></section>
+    <section id="help" class="screen" hidden aria-labelledby="help-title"><div class="page-heading"><span class="kicker">QUICK GUIDE</span><h1 id="help-title" tabindex="-1">How to play<span class="accent">.</span></h1></div><div class="help-grid"><article class="panel"><span class="big-emoji">🎯</span><h2>Choose a challenge</h2><p>Quick: 10 questions. Classic: 21. Marathon: up to 35. Pick any categories; smaller selections automatically limit the round to available unique questions.</p></article><article class="panel"><span class="big-emoji">⏱️</span><h2>Your pace</h2><p>Choose 15 seconds, 25 seconds or unlimited time. Pause whenever you need; changing tabs pauses play. A timeout counts as incorrect. Select 1–3 with your keyboard or tap an answer.</p></article><article class="panel"><span class="big-emoji">🔥</span><h2>Build a streak</h2><p>Correct answers earn 100 points, plus up to 50 speed points in timed games. Consecutive correct answers earn 20 points per previous answer, capped at 100. Incorrect answers reset the streak.</p></article><article class="panel"><span class="big-emoji">☀️</span><h2>Try today's challenge</h2><p>Ten mixed questions, the same set and answer order for everybody on the same UTC date, with 15 seconds each. It changes daily. Personal bests and history are local, not a shared leaderboard.</p></article><article class="panel"><span class="big-emoji">💡</span><h2>Learn as you go</h2><p>After each answer, see the correct choice and a short explanation. Review mistakes and category performance at the end. Your personal best compares matching modes, topics and timing.</p></article><article class="panel"><span class="big-emoji">📱</span><h2>Play anywhere</h2><p>Works on phones, tablets and computers. After a successful first online visit, compatible browsers can cache the app for offline play. Scores stay in this browser; clearing its data removes them.</p></article></div><button class="primary large back-home">Let's play →</button></section>
+  </main>
+  <div class="mobile-start-bar"><div><strong id="mobile-count">21 questions</strong><small>Ready when you are</small></div><button id="mobile-start" class="primary">Start quiz →</button></div>
+  <footer class="global-footer"><span>QUIZ TIME <span class="accent">✦</span></span><span>Keep learning. Keep playing.</span></footer>
 </body>
-
 </html>
